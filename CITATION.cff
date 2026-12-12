@@ -1,8 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "MENA report verification agents"
+title: "MENA report verification: claim-only shortcuts in Arabic news claim stance (ANS)"
+abstract: "On the ANS Arabic news claim corpus, a character n-gram classifier given only the claim reaches macro-F1 0.40 against 0.26 for the majority label and 0.36 for the source alone; removing the ten most cue-laden words barely changes it, and reading source and claim together reaches 0.53 with a wide interval. Includes a prototype that maps which claims across MENA reports rest on independent sources."
 version: 0.1.0
-date-released: 2026-12-05
+date-released: 2026-12-12
 authors:
   - family-names: Hussain
     given-names: Muzammal

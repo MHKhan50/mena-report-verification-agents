@@ -30,5 +30,39 @@ python3 -m pytest -q
 python3 app.py
 ```
 
+## Real-data study: can a claim be judged without reading its source?
+
+`ans_study/ans_study.py` uses ANS (Khouja, FEVER 2020; Apache 2.0; loaded from `strombergnlp/ans-stance`): Arabic
+news titles (the source) paired with paraphrased or corrupted versions (the claim), labelled agree, disagree or
+other. A verifier should compare the claim with its source. The same classifier (character 2-5-gram TF-IDF,
+logistic regression) is trained on the official train and dev splits (3,407 pairs) and scored on the test split
+(379 pairs: disagree 64%, agree 34%, other 2%), given different inputs. Macro-F1 with a 95% bootstrap
+interval.
+
+| Input | Accuracy | Macro-F1 |
+|---|---|---|
+| Majority label | 0.639 | 0.260 (0.25-0.27) |
+| Source only | 0.520 | 0.362 (0.32-0.42) |
+| Claim only | 0.607 | 0.400 (0.37-0.43) |
+| Source + claim | 0.631 | 0.530 (0.42-0.63) |
+| Claim only, top cue words removed | 0.591 | 0.387 (0.35-0.42) |
+
+![ANS inputs](ans_study/results/ans_inputs.png)
+
+Findings:
+
+1. **The claim alone carries most of what the classifier uses.** Claim-only macro-F1 is 0.40, against 0.26 for
+   the majority label and 0.36 for the source alone; it tells agree from disagree without the source
+   (agree F1 0.52, disagree 0.68). The corrupted claims are written in a recognisable way.
+2. **The cue is not a few words.** Words added more often to "disagree" claims than to others include دون (without)
+   and رغم (despite), but removing the ten most tied words barely changes the claim-only score (0.39). The
+   signal is spread across the wording.
+3. **Reading both helps, but the gain is uncertain.** Source + claim reaches 0.53, with a wide interval
+   (0.42-0.63) because the "other" class has only 7 test pairs; most of the gain is on that class.
+4. For Arabic claim verification, scores on ANS should be reported next to a claim-only baseline.
+
+Limits: one classical classifier, not a pretrained Arabic model; a small test split. Kaggle CPU notebook:
+`notebooks/ans_claims_cpu.ipynb`.
+
 ## Licence and citation
 MIT. See `CITATION.cff`.
