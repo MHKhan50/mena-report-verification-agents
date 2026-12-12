@@ -1,5 +1,7 @@
 # MENA Report Verification Agents
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25134077.svg)](https://doi.org/10.5281/zenodo.25134077)
+
 **When several sources report on the same event in the Middle East and North Africa, which claims are corroborated
 by independent sources and which rest on a single report?**
 
