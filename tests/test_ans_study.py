@@ -26,7 +26,7 @@ def test_norm():
 def test_run(tmp_path):
     res = an.run({"train": _fake(300, 0), "test": _fake(120, 1)}, str(tmp_path))
     R = res["results"]
-    assert R["claim"]["macro_f1"] > 0.9            # the fake cue ("لا") makes claim-only easy
+    assert R["claim"]["macro_f1"] > 0.9  # the fake cue ("لا") makes claim-only easy
     assert "لا" in [c["word"] for c in res["cues"]]
     assert R["majority"]["macro_f1"] < 0.4
     an.figure(res, str(tmp_path / "f.png"))

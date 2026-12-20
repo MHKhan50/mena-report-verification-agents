@@ -1,5 +1,7 @@
 # MENA Report Verification Agents
 
+[![CI](https://github.com/MHKhan50/mena-report-verification-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/MHKhan50/mena-report-verification-agents/actions/workflows/ci.yml)
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25134077.svg)](https://doi.org/10.5281/zenodo.25134077)
 
 **When several sources report on the same event in the Middle East and North Africa, which claims are corroborated
@@ -68,6 +70,16 @@ Limits: one classical classifier, not a pretrained Arabic model; a small test sp
 
 ## Licence and citation
 MIT. See `CITATION.cff`.
+
+## Development
+
+```bash
+make install   # dependencies
+make test      # unit tests
+make lint      # ruff lint and format check
+```
+
+Every push runs lint and tests on Python 3.10 and 3.12 (GitHub Actions).
 
 ## Authors
 
