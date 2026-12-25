@@ -1,34 +1,28 @@
-class ClaimAgent:
-    def run(self, reports):
-        return [{"source": x["source"], "claim": x["claim"].strip()} for x in reports]
+"""Demo: three invented reports, one of them a near-copy of another and one contradicting them."""
+
+from mena_verify.agents import BriefingAgent, ClaimAgent, CompareAgent
+
+NEGATION = ("not", "no", "never", "did not", "didn't", "denied", "لا", "لم", "لن", "ليس", "دون")
 
 
-class CompareAgent:
-    def run(self, claims):
-        # Group by a normalised key, but show the claim as the first source wrote it.
-        groups, text = {}, {}
-        for x in claims:
-            k = " ".join(x["claim"].lower().split())
-            groups.setdefault(k, set()).add(x["source"])
-            text.setdefault(k, x["claim"])
-        return [
-            {"claim": text[k], "sources": sorted(v), "status": "multi-source" if len(v) > 1 else "single-source"}
-            for k, v in groups.items()
-        ]
+def negation_stance(a: str, b: str) -> bool:
+    """A toy stance check for the demo: two claims disagree when exactly one of them is negated."""
+    neg = lambda s: any(f" {w} " in f" {s.lower()} " for w in NEGATION)  # noqa: E731
+    return neg(a) == neg(b)
 
 
-class BriefingAgent:
-    def run(self, findings):
-        return "\n".join(f"{x['status']}: {x['claim']} ({', '.join(x['sources'])})" for x in findings)
-
-
-def workflow():
+def workflow(stance=None) -> str:
     reports = [
-        {"source": "Demo A", "claim": "Shipping delays were reported."},
-        {"source": "Demo B", "claim": "Shipping delays were reported."},
+        {"source": "Demo A", "claim": "Port operations resumed on Monday after a two-day closure."},
+        {"source": "Demo B", "claim": "Port operations resumed on Monday after a two-day closure, officials said."},
+        {"source": "Demo C", "claim": "After a two-day closure, the port reopened on Monday."},
+        {"source": "Demo D", "claim": "Port operations did not resume on Monday after the closure."},
     ]
-    return BriefingAgent().run(CompareAgent().run(ClaimAgent().run(reports)))
+    return BriefingAgent().run(CompareAgent(threshold=0.45, stance=stance).run(ClaimAgent().run(reports)))
 
 
 if __name__ == "__main__":
+    print("Similarity only:")
     print(workflow())
+    print("\nWith a stance check:")
+    print(workflow(negation_stance))

@@ -30,3 +30,28 @@ def test_run(tmp_path):
     assert "لا" in [c["word"] for c in res["cues"]]
     assert R["majority"]["macro_f1"] < 0.4
     an.figure(res, str(tmp_path / "f.png"))
+
+
+def test_corroboration_study_runs(tmp_path):
+    import corroboration_study.corroboration_study as cs
+
+    splits = {
+        "train": _fake(300, 0).assign(stance=lambda d: d.stance.map(an.LABELS)),
+        "test": _fake(120, 1).assign(stance=lambda d: d.stance.map(an.LABELS)),
+    }
+    res = cs.run(splits, str(tmp_path))
+    assert 0 <= res["similarity_only"]["disagree_counted_as_corroboration"] <= 1
+    assert (
+        res["stance_gated"]["disagree_counted_as_corroboration"]
+        <= res["similarity_only"]["disagree_counted_as_corroboration"]
+    )
+    assert (tmp_path / "corroboration.png").exists()
+
+
+def test_threshold_for_recall():
+    import numpy as np
+
+    import corroboration_study.corroboration_study as cs
+
+    t = cs.threshold_for_recall(np.linspace(0, 1, 101), 0.9)
+    assert abs(t - 0.1) < 1e-9

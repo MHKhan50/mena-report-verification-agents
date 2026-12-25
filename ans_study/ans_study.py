@@ -1,7 +1,8 @@
 """Arabic news claims: can a model judge a claim against its source without reading the source?
 
 Data: ANS (Khouja, FEVER 2020; Apache 2.0): Arabic news titles (s1) paired with paraphrased or corrupted versions
-(s2), each labelled agree / disagree / other (stance of s2 towards s1). Loaded from `strombergnlp/ans-stance`.
+(s2), each labelled agree / disagree / other (stance of s2 towards s1). Loaded from the authors' GitHub repository
+(github.com/latynt/ans), with the Hugging Face copy `strombergnlp/ans-stance` as a fallback.
 
 A verifier should compare the claim with the source. The same classifier (character 2-5-gram TF-IDF, logistic
 regression), trained on the official train split and scored on the official test split, is given:
@@ -39,7 +40,17 @@ def norm(s: str) -> str:
     return re.sub("[إأآا]", "ا", s).replace("ى", "ي").replace("ة", "ه")
 
 
+GITHUB = "https://raw.githubusercontent.com/latynt/ans/master/data/stance/{}.csv"
+
+
 def load() -> dict:
+    """ANS stance splits: the authors' GitHub repository first, then the Hugging Face copy."""
+    try:
+        return {
+            k: pd.read_csv(GITHUB.format(f)) for k, f in (("train", "train"), ("validation", "dev"), ("test", "test"))
+        }
+    except Exception as e:  # noqa: BLE001
+        print("GitHub download failed, trying Hugging Face:", e, flush=True)
     try:
         from datasets import load_dataset
 
@@ -65,7 +76,7 @@ def load() -> dict:
 def prep(df: pd.DataFrame) -> pd.DataFrame:
     out = pd.DataFrame({"s1": df["s1"].map(norm), "s2": df["s2"].map(norm)})
     lab = df["stance"]
-    out["label"] = lab.map(LABELS) if np.issubdtype(lab.dtype, np.number) else lab.astype(str).str.strip().str.lower()
+    out["label"] = lab.map(LABELS) if pd.api.types.is_numeric_dtype(lab) else lab.astype(str).str.strip().str.lower()
     return out
 
 

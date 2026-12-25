@@ -1,38 +1,78 @@
 # MENA Report Verification Agents
 
 [![CI](https://github.com/MHKhan50/mena-report-verification-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/MHKhan50/mena-report-verification-agents/actions/workflows/ci.yml)
-
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25134077.svg)](https://doi.org/10.5281/zenodo.25134077)
 
 **When several sources report on the same event in the Middle East and North Africa, which claims are corroborated
-by independent sources and which rest on a single report?**
+by independent sources, and which rest on a single report? And can a corroboration counter tell a source that
+repeats a claim from one that contradicts it?**
 
-Version `0.1.0` (prototype) · Python 3.9+ · standard library only
+Version `0.2.0` · Python 3.10+ · numpy, pandas, scikit-learn, scipy, matplotlib · CPU, under a minute
 
 This is neutral report comparison for analysts and journalists. It does not judge which side is right, and it never
-labels a claim true or false. It only records who reported what.
+labels a claim true or false. It records who reported what, how many independent origins stand behind each claim,
+and which sources dispute it.
 
-## What works in v0.1
+## Key findings
+
+1. **Surface similarity counts most contradictions as corroboration.** On real Arabic news claims (ANS), a corrupted
+   claim that contradicts its source is almost as similar to the source as a faithful paraphrase (AUROC 0.67).
+   - A similarity threshold that catches 92% of agreeing pairs also counts 83% of contradicting pairs as
+     corroboration (95% interval 79% to 88%).
+2. **A stance check cuts false corroboration by two thirds, at a cost.** Requiring a stance classifier to say "agree"
+   lowers contradictions counted as support from 83% to 29% (interval 23% to 34%). It also drops the agreeing pairs
+   counted from 92% to 57%. The classical stance model is now the weak link. A pretrained Arabic encoder is the next
+   step.
+3. **Copies are not independent sources.** Near-identical wire copy (word 3-shingle Jaccard of 0.6 or more) counts as
+   one origin, so two outlets that print the same text do not "corroborate" each other.
+4. **The claim alone gives away the label (earlier study, below).** Claim-only models reach macro-F1 0.40 without
+   reading the source. ANS scores should be reported next to a claim-only baseline.
+
+## How it works
+
 | Agent | Role |
 |---|---|
-| ClaimAgent | extracts each source's claims |
-| CompareAgent | groups identical claims (after normalisation) and records which sources support each |
-| BriefingAgent | writes a brief that marks each claim multi-source or single-source, citing the sources |
+| ClaimAgent | extracts and tidies each source's claims |
+| CompareAgent | groups claims by language-agnostic similarity (character n-grams, Arabic normalisation); counts independent origins, not raw sources; with a stance function, a claim that matches but disagrees is recorded as a dispute instead of support |
+| BriefingAgent | writes one line per claim: corroborated or single-origin, the sources, the number of independent origins and who disputes it |
 
-4 tests are included, and the demo uses invented example reports.
+```text
+$ python app.py
+Similarity only:
+corroborated: Port operations resumed on Monday after a two-day closure. (Demo A, Demo B, Demo C, Demo D; 3 independent origins)
 
-## Next (v0.2)
-- Match claims by meaning, not only identical wording, with multilingual sentence embeddings for Arabic, English and
-  French.
-- Count sources as independent only when they are not copies of one another, for example syndicated wire stories.
-- Evaluate on a public multilingual fact-checking or claim-matching dataset, and report precision and recall of
-  "corroborated".
-
-## Run
-```bash
-python3 -m pytest -q
-python3 app.py
+With a stance check:
+corroborated, disputed: Port operations resumed on Monday after a two-day closure. (Demo A, Demo B, Demo C; 2 independent origins; disputed by Demo D)
+single-origin, disputed: Port operations did not resume on Monday after the closure. (Demo D; 1 independent origin; disputed by Demo A, Demo B)
 ```
+
+The demo reports are invented. Without a stance check, Demo D's denial is counted as support. Demo B is a near-copy of
+Demo A, so the two count as one origin.
+
+## Real-data study: does similarity count a contradiction as corroboration?
+
+`corroboration_study/corroboration_study.py` uses ANS stance (Khouja, FEVER 2020; Apache 2.0; downloaded from the
+authors' GitHub repository, not committed). Each pair is an Arabic news title (the source) and a claim that agrees
+(a paraphrase), disagrees (a corrupted version) or is unrelated. The study uses the official splits: 3,407 training
+pairs, and 372 agree or disagree test pairs (130 agree, 242 disagree).
+- **Similarity:** character n-gram cosine between source and claim, fitted on the training titles.
+- **Similarity-only corroboration:** a pair counts when similarity is at least `t`. `t` is set on the training pairs
+  so that 90% of agreeing pairs match.
+- **Stance-gated corroboration:** the pair must also be classified "agree" by the source-and-claim classifier from
+  the earlier study, trained on the training pairs.
+
+| Rule | Agreeing pairs counted | Contradicting pairs counted as corroboration |
+|---|---|---|
+| similarity only (t = 0.34) | 91.5% (86.9–96.2) | **83.5% (78.5–88.0)** |
+| similarity + stance gate | 56.9% (48.5–65.4) | **28.5% (23.1–34.3)** |
+
+95% intervals from a bootstrap over test pairs.
+
+![Corroboration study](corroboration_study/results/corroboration.png)
+
+**Limits.** In ANS the "contradictions" are machine-made corruptions of one headline, not independent outlets
+reporting the same event. The study measures whether a corroboration counter can tell agreeing from contradicting
+wording. It does not measure how often real outlets disagree.
 
 ## Real-data study: can a claim be judged without reading its source?
 
@@ -68,6 +108,27 @@ Findings:
 Limits: one classical classifier, not a pretrained Arabic model; a small test split. Kaggle CPU notebook:
 `notebooks/ans_claims_cpu.ipynb`.
 
+## Run
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q
+python app.py
+python corroboration_study/corroboration_study.py       # downloads ANS from GitHub
+python ans_study/ans_study.py
+```
+
+## Changelog
+
+- **0.2.0:**
+  - added similarity-based claim grouping with Arabic normalisation
+  - independent-origin counting
+  - stance-gated corroboration with dispute tracking
+  - the corroboration study on ANS
+  - ANS is downloaded from the authors' GitHub repository
+  - 11 tests
+- **0.1.0:** exact-match prototype and the claim-only study on ANS.
+
 ## Licence and citation
 MIT. See `CITATION.cff`.
 
@@ -79,7 +140,7 @@ make test      # unit tests
 make lint      # ruff lint and format check
 ```
 
-Every push runs lint and tests on Python 3.10 and 3.12 (GitHub Actions).
+Every push runs lint and tests on GitHub Actions.
 
 ## Authors
 

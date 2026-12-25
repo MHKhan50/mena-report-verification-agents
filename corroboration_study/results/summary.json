@@ -1,0 +1,37 @@
+{
+ "train_pairs": 3407,
+ "test_pairs": 379,
+ "test_agree": 130,
+ "test_disagree": 242,
+ "similarity_auroc_agree_vs_disagree": 0.6655117609663064,
+ "median_similarity": {
+  "agree": 0.7226264628045146,
+  "disagree": 0.5707244487859002
+ },
+ "threshold": 0.34212040906947205,
+ "target_recall": 0.9,
+ "similarity_only": {
+  "agree_counted": 0.9153846153846154,
+  "agree_counted_ci": [
+   0.8692307692307693,
+   0.9615384615384616
+  ],
+  "disagree_counted_as_corroboration": 0.8347107438016529,
+  "disagree_counted_ci": [
+   0.7851239669421488,
+   0.8801652892561983
+  ]
+ },
+ "stance_gated": {
+  "agree_counted": 0.5692307692307692,
+  "agree_counted_ci": [
+   0.4846153846153846,
+   0.6538461538461539
+  ],
+  "disagree_counted_as_corroboration": 0.28512396694214875,
+  "disagree_counted_ci": [
+   0.23140495867768596,
+   0.34297520661157027
+  ]
+ }
+}
