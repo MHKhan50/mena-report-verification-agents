@@ -49,6 +49,23 @@ single-origin, disputed: Port operations did not resume on Monday after the clos
 The demo reports are invented. Without a stance check, Demo D's denial is counted as support. Demo B is a near-copy of
 Demo A, so the two count as one origin.
 
+## Use it: brief a folder of reports
+
+```bash
+python -m mena_verify.brief examples/reports --out brief.md
+```
+
+One text file per source (the file name is the source). Each sentence is a claim; the brief is a table of claims
+with their status, sources, number of independent origins and who disputes them. Following the findings above,
+near-copies count as one origin (finding 3), and a claim only corroborates another when a stance check agrees
+(finding 2): here a transparent rule, one claim negated or **different numbers for the same event**, in English
+and Arabic digits. On the example reports, two wire copies of "12 people were killed" count as one origin and are
+marked disputed by the channel that reports 30; the rescue claim, reported independently, is corroborated.
+
+Limits: the stance rule misses disagreements without negation or numbers (for example "had no permit" against
+"did not lack a permit" is not linked), and claim splitting is by sentence; a trained Arabic stance model is the
+next step named in finding 2.
+
 ## Real-data study: does similarity count a contradiction as corroboration?
 
 `corroboration_study/corroboration_study.py` uses ANS stance (Khouja, FEVER 2020; Apache 2.0; downloaded from the
