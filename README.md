@@ -159,6 +159,12 @@ make lint      # ruff lint and format check
 
 Every push runs lint and tests on GitHub Actions.
 
+## Limits
+
+- The brief compares numbers and negations; it does not read numbers written as words ("twelve") or judge sources.
+- A matching report is a reason to look, not proof: two outlets can copy the same wrong figure.
+- Tested on English and Arabic text only; other languages are not checked.
+
 ## Authors
 
 **Muzammal Hussain**
