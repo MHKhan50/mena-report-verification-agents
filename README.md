@@ -181,3 +181,24 @@ Every push runs lint and tests on GitHub Actions.
 **Muzammal Hussain**
 
 Software engineer, data scientist and AI researcher based in Glasgow, United Kingdom (ORCID: [0009-0001-2570-5686](https://orcid.org/0009-0001-2570-5686)).
+
+## Claim cards across sources
+
+A code-only tool for the reports you have collected (CSV/JSON with `source,date,url,text`, or saved RSS and Atom
+files):
+
+```bash
+python -m mena_verify.claims_cli reports.csv saved_feed.xml --names private_names.txt --labels verdicts.json --docx --out out
+```
+
+- claims pulled from each report (who says it, what, how many, where, when) and joined when they describe the same
+  event in different words
+- who carries whose story, from named citations or shared wording; copies never count as independent sources, and a
+  test adds copy sites to check that the count holds
+- first source to report each claim, the figure range, and how the figure changed over time
+- a card per claim with sources, contradictions and confidence; a source graph and confidence chart in the four
+  project colours; a timeline
+- figures checked across translations (Arabic and Persian digits read), private names masked, a dated and hashed
+  archive of every source
+- agreement with fact-checkers' verdicts when you supply them (`--labels`)
+- CSV, Word and a short summary in English, Roman Urdu and Arabic
