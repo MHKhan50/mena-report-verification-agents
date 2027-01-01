@@ -23,8 +23,14 @@ def main(argv=None) -> int:
     reports = [r for p in a.reports for r in C.read_reports(p)]
     names = a.names.read_text(encoding="utf-8").split("\n") if a.names else None
     names = [n.strip() for n in names or [] if n.strip()]
+    from . import checks as K
+
+    arts = {r.get("source", f"report {i}"): K.artefacts(r.get("text", "")) for i, r in enumerate(reports)}
+    for r in reports:
+        r["text"] = K.strip_artefacts(r.get("text", ""))
     cs = C.cards(reports, names)
     a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / "checks.md").write_text(K.markdown(K.time_check(cs, C.extract(reports, names)), arts), encoding="utf-8")
     (a.out / "cards.json").write_text(json.dumps(cs, indent=1, ensure_ascii=False), encoding="utf-8")
     if a.page:
         from .page import research_page

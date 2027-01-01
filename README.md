@@ -246,3 +246,20 @@ Counts of people killed, injured and displaced are also read from reports in Ara
 Russian, Ukrainian and French. Arabic-Indic and Persian digits are converted and words for thousand and million
 applied; each claim keeps the sentence in its original words so a reader of the language can check it. The keyword
 lists in `figures_ml.py` are open to correction by native speakers.
+
+## Time and format checks (from the ChronoFact and artefacts papers)
+
+Every run writes `checks.md`:
+
+- **Dates**, after ChronoFact-AgentBench ([doi:10.5281/zenodo.24356041](https://doi.org/10.5281/zenodo.24356041)):
+  a report dated before the claimed event cannot support it, and a claim in present-time wording ("still",
+  "currently", "as of") whose newest report is over 30 days old is marked time-sensitive.
+- **Format artefacts**, after "Reading the Format, Not the Facts"
+  ([doi:10.5281/zenodo.24370943](https://doi.org/10.5281/zenodo.24370943)): Markdown headings, bullet lists, bold,
+  verdict words and summary phrases are flagged and stripped before claims are compared, so no report is weighed
+  for its format.
+
+## Everything on this computer
+
+MENA makes no network calls: reports are read from files, the page runs on 127.0.0.1, and a test runs the whole
+pipeline with the network switched off.
