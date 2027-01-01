@@ -239,3 +239,10 @@ python -m mena_verify.claims_cli reports.csv saved_feed.xml --names private_name
   archive of every source
 - agreement with fact-checkers' verdicts when you supply them (`--labels`)
 - CSV, Word and a short summary in English, Roman Urdu and Arabic
+
+## Reports in other languages
+
+Counts of people killed, injured and displaced are also read from reports in Arabic, Persian, Urdu, Turkish,
+Russian, Ukrainian and French. Arabic-Indic and Persian digits are converted and words for thousand and million
+applied; each claim keeps the sentence in its original words so a reader of the language can check it. The keyword
+lists in `figures_ml.py` are open to correction by native speakers.

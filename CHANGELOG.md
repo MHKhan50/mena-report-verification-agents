@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Figures read from Arabic, Persian, Urdu, Turkish, Russian, Ukrainian and French reports.
 - `--page`: a researcher's page of claim cards with filters, search and notes.
 - `--ledger`: one shared claims ledger with SentinelAid, ConflictLens and MENA verification; the same claim is counted once and disagreements are marked.
 

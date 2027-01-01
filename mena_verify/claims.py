@@ -82,8 +82,16 @@ def extract(reports: List[Dict], names: Optional[List[str]] = None) -> List[Dict
     """One claim per sentence that states an event: who says, what, how many, where, when."""
     out = []
     for r in reports:
-        for s in re.split(r"(?<=[.!?])\s+", " ".join(r.get("text", "").split())):
+        for s in re.split(r"(?<=[.!?؟۔])\s+", " ".join(r.get("text", "").split())):
             what = re.search(WHAT, s, re.I)
+            if not what and not s.isascii():
+                from .figures_ml import figures      # Arabic, Persian, Urdu, Turkish, Russian, Ukrainian, French
+
+                for f in figures(s):
+                    out.append({"source": r.get("source", ""), "date": r.get("date", ""), "url": r.get("url", ""),
+                                "sentence": mask(s, names)[:300], "what": f["what"], "number": int(f["value"]),
+                                "where": "", "when": "", "who_says": "", "language": "original wording kept"})
+                continue
             if not what:
                 continue
             n = NUM.search(s)
