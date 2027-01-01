@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- MCP server (`mena-verify-mcp`): the agent's commands as tools for other agents and MCP clients.
 - `checks.md`: date checks (ChronoFact) and format-artefact checks (artefacts paper).
 - Test: the whole run works with the network switched off.
 - Figures read from Arabic, Persian, Urdu, Turkish, Russian, Ukrainian and French reports.
