@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mena_verify"
+version = "0.2.0"
+description = "MENA report verification agents"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Muzammal Hussain"}]
+dependencies = ["pytest>=8.0","python-docx>=1.1"]
+
+[project.scripts]
+mena-verify = "mena_verify.claims_cli:main"
+
+[tool.setuptools.packages.find]
+include = ["mena_verify*"]

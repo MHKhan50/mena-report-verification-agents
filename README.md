@@ -176,6 +176,15 @@ Every push runs lint and tests on GitHub Actions.
 - A matching report is a reason to look, not proof: two outlets can copy the same wrong figure.
 - Tested on English and Arabic text only; other languages are not checked.
 
+### Command line
+
+```bash
+pip install -e .
+mena-verify --help
+```
+
+`mena-verify` is installed as a command; the page (`app.py` or `start.command`) works as before.
+
 ## Authors
 
 **Muzammal Hussain**
