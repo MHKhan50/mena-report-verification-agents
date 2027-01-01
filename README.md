@@ -185,6 +185,22 @@ mena-verify --help
 
 `mena-verify` is installed as a command; the page (`app.py` or `start.command`) works as before.
 
+## One claims ledger with the other research tools
+
+SentinelAid, ConflictLens and MENA verification can write to one shared file:
+
+```bash
+python -m mena_verify.claims_cli reports.json --ledger shared.json
+```
+
+A claim that another tool has already recorded is joined rather than added again: the same place, and at least half
+of the meaningful words in common. The joined entry keeps:
+- every source, link and figure;
+- which tools found it;
+- the most cautious confidence. When the tools disagree, the entry is marked for a person to check.
+
+The ledger counts a claim once across the three tools. It does not decide whether the claim is true.
+
 ## Authors
 
 **Muzammal Hussain**

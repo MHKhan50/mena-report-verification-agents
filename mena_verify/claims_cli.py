@@ -16,6 +16,7 @@ def main(argv=None) -> int:
     ap.add_argument("--names", type=Path, help="text file of private names to mask, one per line")
     ap.add_argument("--out", type=Path, default=Path("out"))
     ap.add_argument("--docx", action="store_true")
+    ap.add_argument("--ledger", type=Path, help="shared claims ledger (JSON) with SentinelAid and the other tool")
     ap.add_argument("--labels", type=Path, help="JSON of fact-checker verdicts {claim phrase: verdict} to compare")
     a = ap.parse_args(argv)
     reports = [r for p in a.reports for r in C.read_reports(p)]
@@ -24,6 +25,17 @@ def main(argv=None) -> int:
     cs = C.cards(reports, names)
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "cards.json").write_text(json.dumps(cs, indent=1, ensure_ascii=False), encoding="utf-8")
+    if a.ledger:
+        from . import ledger as L
+
+        entries = [L.entry(c["claim"], "MENA verification", what=c.get("what", ""), where=c.get("where", ""),
+                           date=(c.get("first_reported") or {}).get("date", ""), sources=c.get("sources", []),
+                           links=c.get("links", []), low=(c.get("range") or [None])[0],
+                           high=(c.get("range") or [None, None])[-1], confidence=c.get("confidence", ""))
+                   for c in cs]
+        n = L.update(a.ledger, entries)
+        print(f"ledger {a.ledger}: {n['claims']} claims, {n['new']} new, {n['joined']} joined with earlier ones, "
+              f"{n['disagree']} where the tools disagree")
     (a.out / "timeline.json").write_text(json.dumps(C.timeline(cs), indent=1, ensure_ascii=False), encoding="utf-8")
     edges = C.pickups(reports)
     (a.out / "sources.svg").write_text(C.graph_svg(edges, sorted({r["source"] for r in reports})), encoding="utf-8")
