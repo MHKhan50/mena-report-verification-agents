@@ -201,6 +201,18 @@ of the meaningful words in common. The joined entry keeps:
 
 The ledger counts a claim once across the three tools. It does not decide whether the claim is true.
 
+## Researcher's page
+
+```bash
+python -m mena_verify.claims_cli reports.json --page          # out/cards.html
+```
+
+`cards.html` is one offline page with every claim card. It has:
+- filters by confidence and place, and a search box;
+- each card's sources, first report, figure history, contradictions and links (only http and https links are made
+  clickable);
+- a notes box for each card, kept in the browser.
+
 ## Authors
 
 **Muzammal Hussain**

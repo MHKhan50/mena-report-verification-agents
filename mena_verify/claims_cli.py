@@ -16,6 +16,7 @@ def main(argv=None) -> int:
     ap.add_argument("--names", type=Path, help="text file of private names to mask, one per line")
     ap.add_argument("--out", type=Path, default=Path("out"))
     ap.add_argument("--docx", action="store_true")
+    ap.add_argument("--page", action="store_true", help="also write a researcher's page of the cards (cards.html)")
     ap.add_argument("--ledger", type=Path, help="shared claims ledger (JSON) with SentinelAid and the other tool")
     ap.add_argument("--labels", type=Path, help="JSON of fact-checker verdicts {claim phrase: verdict} to compare")
     a = ap.parse_args(argv)
@@ -25,6 +26,10 @@ def main(argv=None) -> int:
     cs = C.cards(reports, names)
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "cards.json").write_text(json.dumps(cs, indent=1, ensure_ascii=False), encoding="utf-8")
+    if a.page:
+        from .page import research_page
+
+        (a.out / "cards.html").write_text(research_page(cs), encoding="utf-8")
     if a.ledger:
         from . import ledger as L
 
